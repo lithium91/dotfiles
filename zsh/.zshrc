@@ -1,7 +1,13 @@
+# Текстовая консоль (Ctrl+Alt+F3 и т. п.): шрифта с иконками там нет, поэтому промпт простой.
+# Переменная уходит в дочерние процессы, так что внутри tmux, запущенного из консоли, промпт тоже простой.
+if [[ "$TERM" == linux || "$TTY" == /dev/tty[0-9]* || -n "$ZSH_CONSOLE" ]]; then
+  export ZSH_CONSOLE=1
+fi
+
 # Enable Powerlevel10k instant prompt. Should stay close to the top of ~/.zshrc.
 # Initialization code that may require console input (password prompts, [y/n]
 # confirmations, etc.) must go above this block; everything else may go below.
-if [[ -r "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh" ]]; then
+if [[ -z "$ZSH_CONSOLE" && -r "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh" ]]; then
   source "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh"
 fi
 
@@ -15,7 +21,11 @@ export ZSH="$HOME/.oh-my-zsh"
 # load a random theme each time Oh My Zsh is loaded, in which case,
 # to know which specific one was loaded, run: echo $RANDOM_THEME
 # See https://github.com/ohmyzsh/ohmyzsh/wiki/Themes
-ZSH_THEME="powerlevel10k/powerlevel10k"
+if [[ -n "$ZSH_CONSOLE" ]]; then
+  ZSH_THEME=""
+else
+  ZSH_THEME="powerlevel10k/powerlevel10k"
+fi
 
 # Set list of themes to pick from when loading at random
 # Setting this variable when ZSH_THEME=random will cause zsh to load
@@ -80,6 +90,9 @@ ZSH_THEME="powerlevel10k/powerlevel10k"
 plugins=(autoswitch_virtualenv git)
 
 source $ZSH/oh-my-zsh.sh
+
+# Промпт для текстовой консоли: только ASCII, без иконок.
+[[ -z "$ZSH_CONSOLE" ]] || PROMPT='%n@%m:%~%# '
 
 # User configuration
 
@@ -259,7 +272,9 @@ fi
 # eval "$(zoxide init zsh)"
 
 # To customize prompt, run `p10k configure` or edit ~/.p10k.zsh.
-[[ ! -f ~/.p10k.zsh ]] || source ~/.p10k.zsh
+if [[ -z "$ZSH_CONSOLE" ]]; then
+  [[ ! -f ~/.p10k.zsh ]] || source ~/.p10k.zsh
+fi
 
 [[ -f "$HOME/.local/bin/env" ]] && source "$HOME/.local/bin/env"
 

@@ -89,7 +89,8 @@ clone "$HOME/.config/tmux/plugins/tpm" https://github.com/tmux-plugins/tpm.git
 FONT="IosevkaTerm Nerd Font Mono"
 
 info "Шрифт $FONT"
-if fc-list | grep -qF "$FONT"; then
+# fc-list спрашиваем о самом семействе: конвейер с grep -q под pipefail рвал fc-list и давал ложное «нет».
+if [ -n "$(fc-list "$FONT")" ]; then
     info "уже установлен"
 else
     tmp="$(mktemp -d)"
@@ -105,6 +106,13 @@ fi
 
 # --- Итог ----------------------------------------------------------------------
 info "Готово. Новые терминалы подхватят настройки."
-if [ "$(getent passwd "$USER" | cut -d: -f7)" != "$(command -v zsh)" ]; then
-    echo "    Оболочка входа по умолчанию не zsh. Сменить: chsh -s $(command -v zsh)"
+zsh_path="$(command -v zsh)"
+if [ "$(getent passwd "$USER" | cut -d: -f7)" != "$zsh_path" ]; then
+    # chsh спрашивает пароль, поэтому работает только из настоящего терминала.
+    if [ -t 0 ] && [ -t 1 ]; then
+        info "Оболочка входа по умолчанию меняется на zsh (спросит пароль)"
+        chsh -s "$zsh_path" || warn "chsh не удался. Сменить вручную: chsh -s $zsh_path"
+    else
+        warn "Оболочка входа по умолчанию не zsh. Сменить: chsh -s $zsh_path"
+    fi
 fi
