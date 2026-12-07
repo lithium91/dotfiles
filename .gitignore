@@ -1,0 +1,2 @@
+# TPM and the tmux plugins it installs live inside the linked config directory.
+tmux/.config/tmux/plugins/
