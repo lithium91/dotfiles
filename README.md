@@ -1,69 +1,135 @@
-# dotfiles
-
-Свои конфиги лежат здесь, всё стороннее ставит `install.sh`.
-
-| Пакет      | Что линкуется в дом                     |
-|------------|-----------------------------------------|
-| zsh        | `~/.zshrc`, `~/.zprofile`, `~/.p10k.zsh` |
-| tmux       | `~/.config/tmux`                        |
-| nvim       | `~/.config/nvim`                        |
-| alacritty  | `~/.config/alacritty`                   |
-
-## Новая машина
-
-```bash
-git clone <адрес репозитория> ~/dotfiles
-~/dotfiles/install.sh
+```
+██╗     ██╗████████╗██╗  ██╗██╗██╗   ██╗███╗   ███╗ █████╗  ██╗
+██║     ██║╚══██╔══╝██║  ██║██║██║   ██║████╗ ████║██╔══██╗███║
+██║     ██║   ██║   ███████║██║██║   ██║██╔████╔██║╚██████║╚██║
+██║     ██║   ██║   ██╔══██║██║██║   ██║██║╚██╔╝██║ ╚═══██║ ██║
+███████╗██║   ██║   ██║  ██║██║╚██████╔╝██║ ╚═╝ ██║ █████╔╝ ██║
+╚══════╝╚═╝   ╚═╝   ╚═╝  ╚═╝ ╚═════╝ ╚═╝     ╚═╝ ╚══════╝  ╚═╝
 ```
 
-Скрипт показывает баннер и предлагает отметить компоненты: стрелки перемещают
-курсор, пробел ставит или снимает галку, Enter запускает установку. Без
-терминала ставится всё.
+# lithium91's dotfiles
+
+My configuration for **zsh**, **tmux**, **Neovim** and **Alacritty**, plus one
+`install.sh` that sets it all up on a fresh Fedora machine: system packages,
+third-party plugins and fonts, and links to the configs kept in this repository.
+
+![Choosing the components to install](docs/picker.png)
+
+<details>
+<summary>The rest of the run, after the picker</summary>
+
+![The installation log](docs/install.png)
+
+</details>
+
+## What's inside
+
+| Component | Config                           | Third-party                                             | Fedora packages                                                        |
+|-----------|----------------------------------|---------------------------------------------------------|------------------------------------------------------------------------|
+| zsh       | `.zshrc` `.zprofile` `.p10k.zsh` | Oh My Zsh, Powerlevel10k, zsh-autoswitch-virtualenv     | `zsh` `zoxide`                                                         |
+| tmux      | `.config/tmux`                   | TPM, tmux-sensible, vim-tmux-navigator                  | `tmux` `procps-ng` `gawk`                                              |
+| Neovim    | `.config/nvim`                   | lazy.nvim plugins, LSP servers and formatters via Mason | `neovim` `fzf` `ripgrep` `gcc` `gcc-c++` `nodejs` `npm` `wl-clipboard` |
+| Alacritty | `.config/alacritty`              | IosevkaTerm Nerd Font Mono                              | `alacritty`                                                            |
+
+Every run also installs `git`, `curl` and `unzip`. Where one component needs the
+programs of another (Alacritty's config opens zsh inside tmux), their packages
+are listed for both.
+
+## Requirements
+
+- Fedora with `dnf` and sudo access. On another distribution the script still
+  links the configs and installs the third-party parts, but only prints the
+  packages instead of installing them.
+- Internet access: the plugins and the font are downloaded on first run.
+
+## Installation
+
+```bash
+git clone https://github.com/lithium91/dotfiles.git ~/.local/share/dotfiles
+~/.local/share/dotfiles/install.sh
+```
+
+The folder can live anywhere, but keep it where it was when you ran the script:
+the links in the home directory are relative to it.
+
+Nothing gets lost on a machine that already has these configs. A file or
+directory in the way of a link is moved aside to `<name>.bak.<timestamp>`.
+
+## Usage
 
 ```text
-./install.sh --zsh --tmux    только перечисленные компоненты
-./install.sh --all           всё, без вопросов
-./install.sh --list          что каждый компонент тянет за собой
+./install.sh                 pick the components interactively
+./install.sh --zsh --tmux    install only the listed components
+./install.sh --all           install everything, no questions
+./install.sh --list          show what each component pulls in
 ./install.sh --help
 ```
 
-Для каждого выбранного компонента скрипт ставит его пакеты через dnf, затем
-стороннее способами из документации этих проектов и расставляет ссылки на
-конфиги. Повторный запуск безвреден. Файл, который уже лежит на месте будущей
-ссылки, не затирается, а переносится рядом с суффиксом `.bak.<время>`.
+In the picker, `Up` and `Down` move, `Space` toggles, `Enter` starts and `q`
+quits. Without a terminal, for example from another script, everything is
+installed.
 
-| Компонент  | Пакеты dnf                                                | Стороннее                                |
-|------------|-----------------------------------------------------------|------------------------------------------|
-| zsh        | `zsh zoxide`                                              | Oh My Zsh, p10k, `autoswitch_virtualenv` |
-| tmux       | `tmux zsh procps-ng gawk`                                 | TPM и его плагины                        |
-| nvim       | `neovim fzf ripgrep gcc gcc-c++ nodejs npm wl-clipboard`  | шрифт                                    |
-| alacritty  | `alacritty zsh tmux`                                      | шрифт IosevkaTerm Nerd Font Mono         |
+## What the installer does
 
-Всегда добавляются `git curl unzip`.
+For each selected component, in this order:
 
-Если скрипт запущен из терминала и выбран zsh, он делает zsh оболочкой входа
-по умолчанию и спрашивает при этом пароль.
+1. **Packages.** One `sudo dnf install` for the whole selection.
+2. **Links.** `~/.zshrc`, `~/.config/nvim` and so on become relative links into
+   this repository.
+3. **Third-party code.** Installed the way its own project documents, in its
+   usual place outside this repository: Oh My Zsh, Powerlevel10k, TPM with its
+   plugins, and the font.
 
-В текстовой консоли (`Ctrl+Alt+F3` и подобные) промпт автоматически простой,
-без иконок: шрифта с иконками там нет.
+When zsh is selected and the script runs from a terminal, it also makes zsh the
+login shell (`chsh` asks for the password).
 
-## Что ставится само, без скрипта
+The script is safe to re-run: whatever is already in place is skipped.
 
-- Плагины nvim — lazy.nvim при первом запуске, LSP-серверы и форматтеры — Mason.
-- gitstatusd для p10k — при первом запуске оболочки.
+## Installed on first start
 
-## Обновление стороннего
+The installer leaves these to the programs that own them:
 
-- Oh My Zsh: `omz update`
-- p10k и плагин zsh: `git pull` в их папках под `~/.oh-my-zsh/custom/`
-- Плагины tmux: `prefix` + `U`
-- Плагины nvim: `:Lazy update`, серверы и форматтеры — `:MasonUpdate`
+- Neovim plugins, LSP servers and formatters: lazy.nvim and Mason, when Neovim
+  is started for the first time.
+- `gitstatusd` for Powerlevel10k: when the shell is started for the first time.
 
-## Правки в свои конфиги
+## Updating third-party code
 
-Файл в доме — ссылка на копию в этом репозитории. Править можно где угодно,
-коммитить из `~/dotfiles`.
+| What                                       | How to update                                            |
+|--------------------------------------------|----------------------------------------------------------|
+| Oh My Zsh                                  | `omz update`                                             |
+| Powerlevel10k and the zsh plugin           | `git pull` in their folders under `~/.oh-my-zsh/custom/` |
+| tmux plugins                               | `prefix` + `U`; the prefix is `Ctrl-s`                   |
+| Neovim plugins, LSP servers and formatters | `:Lazy update` and `:MasonUpdate`                        |
 
-Мастер `p10k configure` в отдельных случаях перезаписывает `~/.zshrc` с нуля
-и заменяет ссылку обычным файлом. Тогда перенеси файл обратно в `zsh/.zshrc`
-и запусти `install.sh`.
+## Making changes
+
+A file in the home directory is a link to its copy in this repository, so it can
+be edited from either side and committed from the repository folder.
+
+`p10k configure` is the one exception. If `.zshrc` lacks the lines the wizard
+looks for, it rewrites the file from scratch, and the link turns into a regular
+file. Then move the file back to `zsh/.zshrc` and run `install.sh` again.
+
+## Layout
+
+```text
+~/.local/share/dotfiles
+├── install.sh
+├── zsh/
+│   ├── .zshrc
+│   ├── .zprofile
+│   └── .p10k.zsh
+├── tmux/.config/tmux/
+├── nvim/.config/nvim/
+└── alacritty/.config/alacritty/
+```
+
+Each folder mirrors the paths of the home directory. To manage one more program
+the same way, add such a folder and register it in the `COMPONENTS`, `SUMMARY`,
+`PACKAGES` and `LINKS` tables at the top of `install.sh`.
+
+## Notes
+
+- **Text console.** A virtual console (`Ctrl+Alt+F3` and the like) has no font
+  with icons, so `.zshrc` switches to a plain prompt there on its own.
