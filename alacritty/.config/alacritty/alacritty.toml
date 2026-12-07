@@ -1,0 +1,25 @@
+[window]
+decorations = "None"
+dynamic_title = true
+dynamic_padding = true
+startup_mode = "Maximized"
+[window.dimensions]
+columns = 86
+lines = 30
+[font]
+size = 14.5
+[font.normal]
+family = "IosevkaTerm Nerd Font Mono"
+[terminal]
+[terminal.shell]
+program = "/usr/bin/zsh"
+args = [
+    "-l",
+    "-c",
+    "tmux new-session -A -s main",
+]
+
+[general]
+import = [
+    "~/.config/alacritty/colorscheme.toml"
+]
