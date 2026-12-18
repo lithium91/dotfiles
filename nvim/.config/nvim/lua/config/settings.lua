@@ -13,7 +13,8 @@ opt.cursorline = true
 opt.signcolumn = "no"
 opt.termguicolors = true
 opt.winborder = "rounded"
-opt.wrap = false
+opt.wrap = true
+opt.linebreak = true
 opt.scrolloff = 8
 opt.sidescrolloff = 8
 
