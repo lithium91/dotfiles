@@ -9,7 +9,7 @@
 
 # lithium91's dotfiles
 
-My configuration for **zsh**, **tmux**, **Neovim** and **Alacritty**, plus one
+My configuration for **zsh**, **tmux**, **Neovim**, **Alacritty** and **GNOME**, plus one
 `install.sh` that sets it all up on a fresh Fedora machine: system packages,
 third-party plugins and fonts, and links to the configs kept in this repository.
 
@@ -30,6 +30,7 @@ third-party plugins and fonts, and links to the configs kept in this repository.
 | tmux      | `.config/tmux`                   | TPM, tmux-sensible, vim-tmux-navigator                  | `tmux` `procps-ng` `gawk`                                              |
 | Neovim    | `.config/nvim`                   | lazy.nvim plugins, LSP servers and formatters via Mason | `neovim` `fzf` `ripgrep` `gcc` `gcc-c++` `nodejs` `npm` `wl-clipboard` |
 | Alacritty | `.config/alacritty`              | IosevkaTerm Nerd Font Mono                              | `alacritty`                                                            |
+| GNOME     | `gnome/gnome.dconf`              | —                                                       | `dconf`                                                                |
 
 Every run also installs `git`, `curl` and `unzip`. Where one component needs the
 programs of another (Alacritty's config opens zsh inside tmux), their packages
@@ -107,6 +108,16 @@ The installer leaves these to the programs that own them:
 A file in the home directory is a link to its copy in this repository, so it can
 be edited from either side and committed from the repository folder.
 
+GNOME preferences live in dconf rather than in a config file, so the `gnome`
+component stores a `dconf dump` of the desktop, shell and keybindings settings
+in `gnome/gnome.dconf` and loads it with `dconf load /` on install. To save
+changes made on a machine back into the repository:
+
+```bash
+dconf dump /org/gnome/ > /tmp/gnome.ini
+# copy the sections you want into gnome/gnome.dconf, then commit
+```
+
 `p10k configure` is the one exception. If `.zshrc` lacks the lines the wizard
 looks for, it rewrites the file from scratch, and the link turns into a regular
 file. Then move the file back to `zsh/.zshrc` and run `install.sh` again.
@@ -122,7 +133,8 @@ file. Then move the file back to `zsh/.zshrc` and run `install.sh` again.
 │   └── .p10k.zsh
 ├── tmux/.config/tmux/
 ├── nvim/.config/nvim/
-└── alacritty/.config/alacritty/
+├── alacritty/.config/alacritty/
+└── gnome/gnome.dconf
 ```
 
 Each folder mirrors the paths of the home directory. To manage one more program

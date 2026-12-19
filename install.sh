@@ -66,13 +66,14 @@ ART
 
 # --- Components ---------------------------------------------------------------
 # The order here is the order of installation.
-COMPONENTS=(zsh tmux nvim alacritty)
+COMPONENTS=(zsh tmux nvim alacritty gnome)
 
 declare -A SUMMARY=(
     [zsh]="oh-my-zsh · powerlevel10k · zoxide"
     [tmux]="TPM + plugins · status bar tools"
     [nvim]="lazy.nvim · LSP servers · treesitter · fzf, ripgrep"
     [alacritty]="terminal · IosevkaTerm Nerd Font Mono"
+    [gnome]="dconf settings · desktop, shell, keybindings"
 )
 
 # Fedora packages each component needs. "common" is added for every run.
@@ -82,6 +83,7 @@ declare -A PACKAGES=(
     [tmux]="tmux zsh procps-ng gawk"          # zsh is tmux's default-shell; free, vmstat and awk feed the status bar
     [nvim]="neovim fzf ripgrep gcc gcc-c++ nodejs npm wl-clipboard"   # fzf-lua search, treesitter builds, Mason's npm servers, Wayland clipboard
     [alacritty]="alacritty zsh tmux"          # the config starts zsh inside tmux
+    [gnome]="dconf"                           # loads the saved settings
 )
 
 # "<path in this repository>:<path relative to \$HOME>"
@@ -90,6 +92,7 @@ declare -A LINKS=(
     [tmux]="tmux/.config/tmux:.config/tmux"
     [nvim]="nvim/.config/nvim:.config/nvim"
     [alacritty]="alacritty/.config/alacritty:.config/alacritty"
+    [gnome]=""                                # applied with dconf load instead of links
 )
 
 declare -A SELECTED=()   # component name -> 1
@@ -304,6 +307,17 @@ setup_alacritty() {
     ensure_font
 }
 
+setup_gnome() {
+    # The dump has only preferences, no paths or per-machine ids, so loading it
+    # over the current values changes the listed keys and leaves the rest alone.
+    if command -v dconf >/dev/null 2>&1; then
+        dconf load / < "$ROOT/gnome/gnome.dconf"
+        detail "dconf: settings loaded from gnome/gnome.dconf"
+    else
+        warn "dconf not found, GNOME settings were not loaded"
+    fi
+}
+
 set_login_shell() {
     local zsh_path
     zsh_path="$(command -v zsh)"
@@ -322,7 +336,7 @@ set_login_shell() {
 # --- Main ---------------------------------------------------------------------
 for arg in "$@"; do
     case "$arg" in
-        --zsh | --tmux | --nvim | --alacritty) SELECTED[${arg#--}]=1 ;;
+        --zsh | --tmux | --nvim | --alacritty | --gnome) SELECTED[${arg#--}]=1 ;;
         --all) select_all ;;
         --list) list_components; exit 0 ;;
         -h | --help) usage; exit 0 ;;
