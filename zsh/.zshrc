@@ -288,3 +288,6 @@ export PATH=/home/n_aleinikov/.opencode/bin:$PATH
 export PATH="/home/n_aleinikov/.kimi-code/bin:$PATH"
 
 case ":$PATH:" in *":$HOME/.local/bin:"*) ;; *) export PATH="$HOME/.local/bin:$PATH" ;; esac
+
+# Tailscale PC: attach to tmux session "remote" (create it if missing).
+alias ssh-pc='ssh -t pc691 tmux new-session -A -s remote'
