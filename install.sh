@@ -73,7 +73,7 @@ declare -A SUMMARY=(
     [tmux]="TPM + plugins · status bar tools"
     [nvim]="lazy.nvim · LSP servers · treesitter · fzf, ripgrep"
     [alacritty]="terminal · IosevkaTerm Nerd Font Mono"
-    [gnome]="dconf settings · desktop, shell, keybindings"
+    [gnome]="dconf settings · desktop, shell, keybindings · run-or-raise shortcuts"
 )
 
 # Fedora packages each component needs. "common" is added for every run.
@@ -92,7 +92,7 @@ declare -A LINKS=(
     [tmux]="tmux/.config/tmux:.config/tmux"
     [nvim]="nvim/.config/nvim:.config/nvim"
     [alacritty]="alacritty/.config/alacritty:.config/alacritty"
-    [gnome]=""                                # applied with dconf load instead of links
+    [gnome]="gnome/.config/run-or-raise:.config/run-or-raise"   # dconf part is loaded in setup_gnome
 )
 
 declare -A SELECTED=()   # component name -> 1
@@ -310,6 +310,9 @@ setup_alacritty() {
 setup_gnome() {
     # The dump has only preferences, no paths or per-machine ids, so loading it
     # over the current values changes the listed keys and leaves the rest alone.
+    # It also includes the list of enabled Shell extensions; the extensions
+    # themselves still have to be installed (Extension Manager or
+    # gnome-extensions install). run-or-raise shortcuts are linked above.
     if command -v dconf >/dev/null 2>&1; then
         dconf load / < "$ROOT/gnome/gnome.dconf"
         detail "dconf: settings loaded from gnome/gnome.dconf"

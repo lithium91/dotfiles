@@ -30,7 +30,7 @@ third-party plugins and fonts, and links to the configs kept in this repository.
 | tmux      | `.config/tmux`                   | TPM, tmux-sensible, vim-tmux-navigator                  | `tmux` `procps-ng` `gawk`                                              |
 | Neovim    | `.config/nvim`                   | lazy.nvim plugins, LSP servers and formatters via Mason | `neovim` `fzf` `ripgrep` `gcc` `gcc-c++` `nodejs` `npm` `wl-clipboard` |
 | Alacritty | `.config/alacritty`              | IosevkaTerm Nerd Font Mono                              | `alacritty`                                                            |
-| GNOME     | `gnome/gnome.dconf`              | —                                                       | `dconf`                                                                |
+| GNOME     | `gnome/gnome.dconf` `gnome/.config/run-or-raise` | GNOME Shell extensions (install separately) | `dconf`                                                                |
 
 Every run also installs `git`, `curl` and `unzip`. Where one component needs the
 programs of another (Alacritty's config opens zsh inside tmux), their packages
@@ -110,13 +110,23 @@ be edited from either side and committed from the repository folder.
 
 GNOME preferences live in dconf rather than in a config file, so the `gnome`
 component stores a `dconf dump` of the desktop, shell and keybindings settings
-in `gnome/gnome.dconf` and loads it with `dconf load /` on install. To save
-changes made on a machine back into the repository:
+in `gnome/gnome.dconf` and loads it with `dconf load /` on install. That dump
+also contains the list of enabled Shell extensions, but not the extensions
+themselves: install them with Extension Manager or `gnome-extensions install`
+on a new machine, then log out and back in. To save dconf changes made on a
+machine back into the repository:
 
 ```bash
 dconf dump /org/gnome/ > /tmp/gnome.ini
 # copy the sections you want into gnome/gnome.dconf, then commit
 ```
+
+The only extension with a settings file in this setup is **Run or raise**: its
+shortcuts are in `gnome/.config/run-or-raise/shortcuts.conf` and are linked to
+`~/.config/run-or-raise` like any other config. AppIndicator and Grand Theft
+Focus keep their defaults. Edit the file in the repository (or through the link)
+and toggle the extension off and on to reload the shortcuts; commit from the
+repository folder.
 
 `p10k configure` is the one exception. If `.zshrc` lacks the lines the wizard
 looks for, it rewrites the file from scratch, and the link turns into a regular
@@ -134,7 +144,9 @@ file. Then move the file back to `zsh/.zshrc` and run `install.sh` again.
 ├── tmux/.config/tmux/
 ├── nvim/.config/nvim/
 ├── alacritty/.config/alacritty/
-└── gnome/gnome.dconf
+└── gnome/
+    ├── gnome.dconf
+    └── .config/run-or-raise/shortcuts.conf
 ```
 
 Each folder mirrors the paths of the home directory. To manage one more program
