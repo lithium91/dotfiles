@@ -288,3 +288,7 @@ export PATH=/home/n_aleinikov/.opencode/bin:$PATH
 export PATH="/home/n_aleinikov/.kimi-code/bin:$PATH"
 
 case ":$PATH:" in *":$HOME/.local/bin:"*) ;; *) export PATH="$HOME/.local/bin:$PATH" ;; esac
+
+# Attach to (or create) the tmux session named after this host.
+alias t='tmux new-session -A -s "$(hostname -s)"'
+alias n='nvim'
