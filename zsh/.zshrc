@@ -288,3 +288,14 @@ export PATH=/home/n_aleinikov/.opencode/bin:$PATH
 export PATH="/home/n_aleinikov/.kimi-code/bin:$PATH"
 
 case ":$PATH:" in *":$HOME/.local/bin:"*) ;; *) export PATH="$HOME/.local/bin:$PATH" ;; esac
+
+# Auto-attach tmux: local terminal -> "local", SSH login -> "remote".
+# Local is not exec'd, so detaching returns to the shell prompt; remote is
+# exec'd, so detaching the remote session closes the SSH connection.
+if [[ -o interactive && -t 0 && -t 1 && -z $TMUX ]] && command -v tmux >/dev/null; then
+  if [[ -n $SSH_TTY ]]; then
+    exec tmux new-session -A -s remote
+  else
+    tmux new-session -A -s local
+  fi
+fi
