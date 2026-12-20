@@ -13,11 +13,12 @@ family = "IosevkaTerm Nerd Font Mono"
 [terminal]
 [terminal.shell]
 program = "/usr/bin/zsh"
-args = [
-    "-l",
-    "-c",
-    "tmux new-session -A -s main",
-]
+args = ["-l"]
+
+[[keyboard.bindings]]
+key = "Return"
+mods = "Control"
+chars = "\u001b[13;5u"
 
 [general]
 import = [
