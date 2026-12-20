@@ -24,6 +24,3 @@ chars = "\u001b[13;5u"
 import = [
     "~/.config/alacritty/colorscheme.toml"
 ]
-
-[bell]
-command = { program = "canberra-gtk-play", args = ["-i", "bell"] }
