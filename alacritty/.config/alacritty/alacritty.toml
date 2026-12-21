@@ -13,7 +13,11 @@ family = "IosevkaTerm Nerd Font Mono"
 [terminal]
 [terminal.shell]
 program = "/usr/bin/zsh"
-args = ["-l"]
+args = [
+    "-l",
+    "-c",
+    'tmux new-session -A -s "$(hostname -s)"',
+]
 
 [[keyboard.bindings]]
 key = "Return"

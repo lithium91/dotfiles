@@ -289,6 +289,9 @@ export PATH="/home/n_aleinikov/.kimi-code/bin:$PATH"
 
 case ":$PATH:" in *":$HOME/.local/bin:"*) ;; *) export PATH="$HOME/.local/bin:$PATH" ;; esac
 
+# Disable XON/XOFF flow control so C-s doesn't freeze the terminal.
+[[ -t 0 ]] && stty -ixon
+
 # Attach to (or create) the tmux session named after this host.
 alias t='tmux new-session -A -s "$(hostname -s)"'
 alias n='nvim'

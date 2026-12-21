@@ -157,3 +157,10 @@ the same way, add such a folder and register it in the `COMPONENTS`, `SUMMARY`,
 
 - **Text console.** A virtual console (`Ctrl+Alt+F3` and the like) has no font
   with icons, so `.zshrc` switches to a plain prompt there on its own.
+- **Nested tmux.** Alacritty starts directly inside a per-host tmux session
+  (`tmux new-session -A -s "$(hostname -s)"`). On the local machine (when
+  `$SSH_CONNECTION` is unset), `Alt-f` zooms the current pane, hides the local
+  status bar, and switches `key-table` to `off` so all keys pass through to a
+  nested remote tmux; pressing `Alt-f` again restores local control (`Ctrl-s`).
+  Over SSH, the `Alt-f` bindings are skipped and the status bar turns
+  `brightyellow` so local and remote sessions stay distinct with the same config.
