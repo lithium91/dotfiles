@@ -24,6 +24,14 @@ key = "Return"
 mods = "Control"
 chars = "\u001b[13;5u"
 
+# Ctrl+Shift+V replaces the default Paste: the key goes to tmux (and on to pi) as
+# Ctrl+Shift+V (CSI-u, like Ctrl+Return above), so pi pastes text and images from the
+# clipboard itself. tmux.conf pastes the Wayland clipboard for every other pane.
+[[keyboard.bindings]]
+key = "V"
+mods = "Control|Shift"
+chars = "\u001b[86;6u"
+
 [general]
 import = [
     "~/.config/alacritty/colorscheme.toml"
