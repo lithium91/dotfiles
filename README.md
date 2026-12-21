@@ -157,12 +157,6 @@ the same way, add such a folder and register it in the `COMPONENTS`, `SUMMARY`,
 
 - **Text console.** A virtual console (`Ctrl+Alt+F3` and the like) has no font
   with icons, so `.zshrc` switches to a plain prompt there on its own.
-- **Clipboard.** `Ctrl+Shift+V` is not pasted by Alacritty itself: `alacritty.toml`
-  sends it as CSI-u (`\u001b[86;6u`) and `tmux.conf` decides what happens. In a
-  pane running `pi` the key is passed through, so pi pastes images, files and
-  text from the system clipboard itself; in every other pane tmux pastes the
-  Wayland clipboard (`wl-paste` + `paste-buffer -p`), including the
-  pass-through table used with a nested remote tmux.
 - **Nested tmux.** Alacritty starts directly inside a per-host tmux session
   (`tmux new-session -A -s "$(hostname -s)"`). On the local machine (when
   `$SSH_CONNECTION` is unset), `Alt-f` zooms the current pane, hides the local
